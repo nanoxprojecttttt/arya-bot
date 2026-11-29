@@ -1,1 +1,4 @@
-python-telegram-bot[webhooks]==21.7 google-generativeai openai python-dotenv
+python-telegram-bot[webhooks]==21.7
+google-generativeai
+openai
+python-dotenv

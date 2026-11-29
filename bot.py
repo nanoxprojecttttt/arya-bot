@@ -23,13 +23,14 @@ OWNER_ID = int(os.getenv("OWNER_ID", "0"))
 gemini_model = None
 if GEMINI_API_KEY:
     genai.configure(api_key=GEMINI_API_KEY)
-    gemini_model = genai.GenerativeModel("gemini-2.0-flash")
+    gemini_model = genai.GenerativeModel("gemini-1.5-flash")
 
 groq_client = None
 if GROQ_API_KEY:
     groq_client = OpenAI(
         api_key=GROQ_API_KEY,
         base_url="https://api.groq.com/openai/v1"
+    )
     )
 
 SYSTEM_PROMPT = """تو آریا هستی، یک دستیار هوشمند، آزاد و همه‌کاره.

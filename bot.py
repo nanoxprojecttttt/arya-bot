@@ -1,3 +1,4 @@
+import os
 import re
 import time
 import logging
@@ -6,7 +7,10 @@ from telegram.ext import Application, CommandHandler, MessageHandler, filters, C
 import google.generativeai as genai
 from openai import OpenAI
 
-logging.basicConfig(format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO)
+logging.basicConfig(
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    level=logging.INFO
+)
 logger = logging.getLogger(__name__)
 
 # --- تنظیمات از Environment Variables ---
@@ -16,13 +20,17 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 OWNER_ID = int(os.getenv("OWNER_ID", "0"))
 
 # مدل‌ها
+gemini_model = None
 if GEMINI_API_KEY:
     genai.configure(api_key=GEMINI_API_KEY)
-    gemini_model = genai.GenerativeModel("gemini-2.0-flash")  # مدل سریع و قوی رایگان
+    gemini_model = genai.GenerativeModel("gemini-2.0-flash")
 
 groq_client = None
 if GROQ_API_KEY:
-    groq_client = OpenAI(api_key=GROQ_API_KEY, base_url="https://api.groq.com/openai/v1")
+    groq_client = OpenAI(
+        api_key=GROQ_API_KEY,
+        base_url="https://api.groq.com/openai/v1"
+    )
 
 SYSTEM_PROMPT = """تو آریا هستی، یک دستیار هوشمند، آزاد و همه‌کاره.
 
@@ -48,9 +56,11 @@ def is_free(chat_id: int) -> bool:
 
 async def ask_ai(text: str) -> str:
     # اول Gemini
-    if GEMINI_API_KEY:
+    if gemini_model:
         try:
-            response = gemini_model.generate_content(SYSTEM_PROMPT + "\n\nکاربر: " + text)
+            response = gemini_model.generate_content(
+                SYSTEM_PROMPT + "\n\nکاربر: " + text
+            )
             return response.text
         except Exception as e:
             logger.error(f"Gemini error: {e}")
@@ -138,7 +148,7 @@ def main():
             listen="0.0.0.0",
             port=port,
             url_path="webhook",
-            webhook_url=f"{webhook_url}/webhook"
+            webhook_url=f"{webhook_url.rstrip('/')}/webhook"
         )
     else:
         logger.info("Starting polling...")

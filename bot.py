@@ -18,7 +18,7 @@ OWNER_ID = int(os.getenv("OWNER_ID", "0"))
 gemini_model = None
 if GEMINI_API_KEY:
     genai.configure(api_key=GEMINI_API_KEY)
-    gemini_model = genai.GenerativeModel("gemini-2.0-flash")
+    gemini_model = genai.GenerativeModel("gemini-3.8-flash")
 
 groq_client = None
 if GROQ_API_KEY:
@@ -44,17 +44,11 @@ def is_free(chat_id: int) -> bool:
     return False
 
 async def ask_ai(text: str) -> str:
-    if gemini_model:
-        try:
-            response = gemini_model.generate_content(SYSTEM_PROMPT + "\n\nکاربر: " + text)
-            return response.text
-        except Exception as e:
-            logger.error(f"Gemini error: {e}")
-
+    # اول سعی می‌کنیم با Groq (چون Gemini ممکنه محدود باشه)
     if groq_client:
         try:
             res = groq_client.chat.completions.create(
-                model="llama-3.3-70b-versatile",
+                model="openai/gpt-oss-20b",
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": text}
@@ -65,7 +59,15 @@ async def ask_ai(text: str) -> str:
         except Exception as e:
             logger.error(f"Groq error: {e}")
 
-    return "الان هر دو مدل مشکل دارن. یه کم دیگه امتحان کن."
+    # اگر Groq کار نکرد، Gemini
+    if gemini_model:
+        try:
+            response = gemini_model.generate_content(SYSTEM_PROMPT + "\n\nکاربر: " + text)
+            return response.text
+        except Exception as e:
+            logger.error(f"Gemini error: {e}")
+
+    return "الان مدل‌ها مشکل دارن. یه کم دیگه امتحان کن."
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("سلام! من آریام 👋\nهر چی خواستی بپرس، کمکت می‌کنم.")
@@ -75,7 +77,6 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not message or not message.text:
         return
 
-    # نادیده گرفتن دستورات
     if message.text.startswith("/"):
         return
 

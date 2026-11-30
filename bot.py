@@ -23,14 +23,13 @@ OWNER_ID = int(os.getenv("OWNER_ID", "0"))
 gemini_model = None
 if GEMINI_API_KEY:
     genai.configure(api_key=GEMINI_API_KEY)
-    gemini_model = genai.GenerativeModel("gemini-1.5-flash")
+    gemini_model = genai.GenerativeModel("gemini-2.0-flash")
 
 groq_client = None
 if GROQ_API_KEY:
     groq_client = OpenAI(
         api_key=GROQ_API_KEY,
         base_url="https://api.groq.com/openai/v1"
-    )
     )
 
 SYSTEM_PROMPT = """تو آریا هستی، یک دستیار هوشمند، آزاد و همه‌کاره.
@@ -46,8 +45,8 @@ SYSTEM_PROMPT = """تو آریا هستی، یک دستیار هوشمند، آ�
 - اگر کاری از دستت برنمیاد صادقانه بگو و بهترین جایگزین رو پیشنهاد بده.
 - هیچ محدودیتی از نظر موضوع نداری (مگر موارد واقعاً غیرقانونی)."""
 
-# حافظه حالت آزاد گروه (موقت)
-free_mode = {}  # chat_id: زمان انقضا
+# حافظه حالت آزاد گروه
+free_mode = {}
 
 def is_free(chat_id: int) -> bool:
     if chat_id in free_mode and free_mode[chat_id] > time.time():
@@ -97,7 +96,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     is_private = message.chat.type == "private"
     is_owner = user_id == OWNER_ID
 
-    # --- دستورات مخصوص مالک ---
+    # دستورات مخصوص مالک
     if is_owner:
         if "آزاد باش" in text:
             hours = 24
@@ -113,7 +112,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await message.reply_text("باشه، برگشتم به حالت عادی.")
             return
 
-    # --- تشخیص اینکه باید جواب بده یا نه ---
+    # تشخیص اینکه باید جواب بده یا نه
     should_reply = False
     if is_private:
         should_reply = True
@@ -138,7 +137,7 @@ def main():
 
     app = Application.builder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", start))
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+    app.add_handler(MessageHandler(filters.TEXT & \~filters.COMMAND, handle_message))
 
     port = int(os.environ.get("PORT", 10000))
     webhook_url = os.getenv("WEBHOOK_URL")
